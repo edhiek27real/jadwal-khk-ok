@@ -1,12 +1,776 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jadwal KHK</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panca Tertib & Pantib for School - Pemkot Yogyakarta</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel 6 Standalone untuk stabilitas penuh tanpa impor modul eksternal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.26.0/babel.min.js"></script>
+
+  <style>
+    /* Custom utility to match professional navy branding */
+    .bg-indigo-950 { background-color: #0b132b; }
+    .bg-indigo-900 { background-color: #1c2541; }
+    .bg-indigo-850 { background-color: #222d4f; }
+  </style>
 </head>
-<body>
-    <h1>Jadwal KHK</h1>
-    <p>Konten Anda di sini</p>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- Root element untuk React -->
+  <div id="root"></div>
+
+  <!-- SCRIPT UTAMA JAVASCRIPT & REACT (Menggunakan type="text/babel") -->
+  <script type="text/babel">
+    const useState = React.useState;
+    const useEffect = React.useEffect;
+
+    // ==========================================
+    // DATA MASTER BERDASARKAN DOKUMEN 2026
+    // ==========================================
+    const INITIAL_KHK_LIST = [
+      { id: 'brian', username: 'brian', name: 'Brian Milano Sabrina', password: 'pantib2026', role: 'KHK' },
+      { id: 'yugo', username: 'yugo', name: 'Yugo Saputro', password: 'pantib2026', role: 'KHK' },
+      { id: 'sri', username: 'sri', name: 'Sri Windarsih', password: 'pantib2026', role: 'KHK' },
+      { id: 'novi', username: 'novi', name: 'Novi Dian Safitri', password: 'pantib2026', role: 'KHK' },
+      { id: 'aprillia', username: 'aprillia', name: 'Aprillia Fitri R', password: 'pantib2026', role: 'KHK' },
+      { id: 'admin', username: 'admin', name: 'Administrator Pusat', password: 'admin123', role: 'ADMIN' }
+    ];
+
+    const KAMPUNG_DATA = [
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Gemblakan Atas', kelurahan: 'Suryatmajan', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Ledok Tukangan', kelurahan: 'Tegalpanggung', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Tukangan', kelurahan: 'Tegalpanggung', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Tegal Lempuyangan', kelurahan: 'Bausasran', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Lempuyangan', kelurahan: 'Bausasran', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Gemblakan Bawah', kelurahan: 'Suryatmajan', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Suryatmajan', kelurahan: 'Suryatmajan', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Bausasran', kelurahan: 'Bausasran', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Macanan', kelurahan: 'Bausasran', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'Sosrokusuman', kelurahan: 'Suryatmajan', kemantren: 'Danurejan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Gedongan', kelurahan: 'Purbayan', kemantren: 'Kotagede' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Basen', kelurahan: 'Purbayan', kemantren: 'Kotagede' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Alun-alun', kelurahan: 'Purbayan', kemantren: 'Kotagede' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Purbayan', kelurahan: 'Purbayan', kemantren: 'Kotagede' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Giwangan', kelurahan: 'Giwangan', kemantren: 'Umbulharjo' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Mrican', kelurahan: 'Giwangan', kemantren: 'Umbulharjo' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'Malangan', kelurahan: 'Giwangan', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Sanggrahan', kelurahan: 'Semaki', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Semaki Kulon', kelurahan: 'Semaki', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Miliran', kelurahan: 'Mujamuju', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Mujamuju', kelurahan: 'Mujamuju', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Balirejo', kelurahan: 'Mujamuju', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Semaki Gede', kelurahan: 'Semaki', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Mergangsan Kidul', kelurahan: 'Wirogunan', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Joyonegaran', kelurahan: 'Wirogunan', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Nyutran', kelurahan: 'Wirogunan', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Pandeyan', kelurahan: 'Pandeyan', kemantren: 'Umbulharjo' },
+      { khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', nama: 'Mergangsan Lor', kelurahan: 'Wirogunan', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Setyaji Wijayanto', nama: 'Kotabaru', kelurahan: 'Kotabaru', kemantren: 'Gondokusuman' },
+      { khk: 'Aprillia Fitri R', duta: 'Setyaji Wijayanto', nama: 'Timuran', kelurahan: 'Brontokusuman', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Setyaji Wijayanto', nama: 'Karangkajen', kelurahan: 'Brontokusuman', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Setyaji Wijayanto', nama: 'Lowanu', kelurahan: 'Brontokusuman', kemantren: 'Mergangsan' },
+      { khk: 'Aprillia Fitri R', duta: 'Setyaji Wijayanto', nama: 'Brontokusuman', kelurahan: 'Brontokusuman', kemantren: 'Mergangsan' }
+    ];
+
+    const SEKOLAH_DATA = [
+      { khk: 'Brian Milano Sabrina', duta: 'Siti Nur Khasanah', nama: 'SMA Muhammadiyah 7 Yogyakarta', kelurahan: 'Wirobrajan', kemantren: 'Wirobrajan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Siti Nur Khasanah', nama: 'SD Negri Pujokusuman', kelurahan: 'Keparakan', kemantren: 'Mergangsan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'SD Muhammadiyah Kleco', kelurahan: 'Prenggan', kemantren: 'Kotagede' },
+      { khk: 'Brian Milano Sabrina', duta: 'Davit Lutviantara', nama: 'SD Muhammadiyah Pakel', kelurahan: 'Sorosutan', kemantren: 'Umbulharjo' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'SD Muhammadiyah Karangkajen', kelurahan: 'Brontokusuman', kemantren: 'Mergangsan' },
+      { khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', nama: 'SD Muhammadiyah Bausasran', kelurahan: 'Bausasran', kemantren: 'Danurejan' },
+      { khk: 'Yugo Saputro', duta: 'Suprihatin', nama: 'SD Joannes Bosco', kelurahan: 'Baciro', kemantren: 'Gondokusuman' },
+      { khk: 'Yugo Saputro', duta: 'Suprihatin', nama: 'SMP Joannes Bosco', kelurahan: 'Baciro', kemantren: 'Gondokusuman' },
+      { khk: 'Yugo Saputro', duta: 'Fica Munawaroh', nama: 'SMA Muhammadiyah 3 Yogyakarta', kelurahan: 'Wirobrajan', kemantren: 'Wirobrajan' },
+      { khk: 'Yugo Saputro', duta: 'Prima Dwi Pradana', nama: 'TK/Day Sang Timur Yogyakarta', kelurahan: 'Pandeyan', kemantren: 'Umbulharjo' },
+      { khk: 'Yugo Saputro', duta: 'Prima Dwi Pradana', nama: 'SD Sang Timur Yogyakarta', kelurahan: 'Pandeyan', kemantren: 'Umbulharjo' },
+      { khk: 'Yugo Saputro', duta: 'Ana Puri', nama: 'SMP Muhammadiyah 3 Yogyakarta', kelurahan: 'Wirobrajan', kemantren: 'Wirobrajan' },
+      { khk: 'Sri Windarsih', duta: 'Hartinah', nama: 'SD Muhammadiyah Purwodiningratan', kelurahan: 'Ngampilan', kemantren: 'Ngampilan' },
+      { khk: 'Sri Windarsih', duta: 'Hartinah', nama: 'SMA Muhammadiyah 5 Yogyakarta', kelurahan: 'Ngampilan', kemantren: 'Ngampilan' },
+      { khk: 'Sri Windarsih', duta: 'Indera Dwi Pratiwi', nama: 'SMK Muhammadiyah 3 Yogyakarta', kelurahan: 'Giwangan', kemantren: 'Umbulharjo' },
+      { khk: 'Sri Windarsih', duta: 'Indera Dwi Pratiwi', nama: 'TK Negri 3 Yogyakarta', kelurahan: 'Panembahan', kemantren: 'Kraton' },
+      { khk: 'Sri Windarsih', duta: 'R. Zaisul Hafid', nama: 'SD Muhammadiyah Pringgokusuman', kelurahan: 'Pringgokusuman', kemantren: 'Gedongtengen' },
+      { khk: 'Sri Windarsih', duta: 'R. Zaisul Hafid', nama: 'SD Muhammadiyah Karangwaru', kelurahan: 'Karangwaru', kemantren: 'Tegalrejo' },
+      { khk: 'Novi Dian Safitri', duta: 'Ari Tri Nugrahanti', nama: 'SD Muhammadiyah Gendeng', kelurahan: 'Baciro', kemantren: 'Gondokusuman' },
+      { khk: 'Novi Dian Safitri', duta: 'Suprawoto', nama: 'SMP Muhammadiyah 1 Yogyakarta', kelurahan: 'Ngampilan', kemantren: 'Ngampilan' },
+      { khk: 'Novi Dian Safitri', duta: 'Suprawoto', nama: 'SD Negri 1 Ungaran', kelurahan: 'Kotabaru', kemantren: 'Gondokusuman' }
+    ];
+
+    const INITIAL_LOGS = [
+      { id: 1, khk: 'Brian Milano Sabrina', duta: 'Eti Pujiastuti', tipe: 'Kampung', target: 'Gemblakan Atas', status: 'Tertib', tanggal: '2026-06-20', catatan: 'Pelaksanaan ronda malam berjalan dengan tertib dan lancar.' },
+      { id: 2, khk: 'Yugo Saputro', duta: 'Suprihatin', tipe: 'Sekolah', target: 'SD Joannes Bosco', status: 'Tertib', tanggal: '2026-06-22', catatan: 'Penyuluhan keselamatan lalu lintas bersama tim sekolah.' },
+      { id: 3, khk: 'Sri Windarsih', duta: 'Hartinah', tipe: 'Sekolah', target: 'SD Muhammadiyah Purwodiningratan', status: 'Perlu Pembinaan', tanggal: '2026-06-24', catatan: 'Ditemukan PKL berjualan di area steril sekolah.' },
+      { id: 4, khk: 'Aprillia Fitri R', duta: 'Sapti Dani Hapsari', tipe: 'Kampung', target: 'Sanggrahan', status: 'Tertib', tanggal: '2026-06-24', catatan: 'Kerja bakti pembersihan lingkungan kampung aman terkendali.' }
+    ];
+
+    function App() {
+      const [currentUser, setCurrentUser] = useState(null);
+      const [usernameInput, setUsernameInput] = useState('');
+      const [passwordInput, setPasswordInput] = useState('');
+      const [loginError, setLoginError] = useState('');
+      
+      // Data State
+      const [logs, setLogs] = useState(function() {
+        const saved = localStorage.getItem('khk_logs');
+        return saved ? JSON.parse(saved) : INITIAL_LOGS;
+      });
+      const [kampungList, setKampungList] = useState(KAMPUNG_DATA);
+      const [sekolahList, setSekolahList] = useState(SEKOLAH_DATA);
+      
+      // Google Sheets Integration State
+      const [sheetUrl, setSheetUrl] = useState(function() {
+        return localStorage.getItem('google_sheet_url') || '';
+      });
+      const [syncStatus, setSyncStatus] = useState('offline');
+      const [toastMessage, setToastMessage] = useState(null);
+
+      // Form State Laporan Baru
+      const [formTipe, setFormTipe] = useState('Kampung');
+      const [formDuta, setFormDuta] = useState('');
+      const [formTarget, setFormTarget] = useState('');
+      const [formStatus, setFormStatus] = useState('Tertib');
+      const [formCatatan, setFormCatatan] = useState('');
+      const [formTanggal, setFormTanggal] = useState(new Date().toISOString().split('T')[0]);
+
+      // Tambah Target Baru (Admin only)
+      const [newTargetTipe, setNewTargetTipe] = useState('Kampung');
+      const [newTargetKhk, setNewTargetKhk] = useState('Brian Milano Sabrina');
+      const [newTargetDuta, setNewTargetDuta] = useState('');
+      const [newTargetNama, setNewTargetNama] = useState('');
+      const [newTargetKel, setNewTargetKel] = useState('');
+      const [newTargetKem, setNewTargetKem] = useState('');
+
+      // Navigasi Admin
+      const [adminTab, setAdminTab] = useState('dashboard');
+
+      // Sync logs local storage changes
+      useEffect(function() {
+        localStorage.setItem('khk_logs', JSON.stringify(logs));
+      }, [logs]);
+
+      // Dynamic Toast Notification Handler
+      const showNotification = function(message, type) {
+        setToastMessage({ message: message, type: type || 'success' });
+        setTimeout(function() {
+          setToastMessage(null);
+        }, 4000);
+      };
+
+      const handleLogin = function(e) {
+        e.preventDefault();
+        const user = INITIAL_KHK_LIST.find(function(u) {
+          return u.username.toLowerCase() === usernameInput.trim().toLowerCase() && u.password === passwordInput;
+        });
+        if (user) {
+          setCurrentUser(user);
+          setLoginError('');
+          showNotification('Selamat datang kembali, ' + user.name + '!', 'success');
+          
+          if (user.role === 'KHK') {
+            const availableDutas = getDutasForKHK(user.name);
+            if (availableDutas.length > 0) {
+              setFormDuta(availableDutas[0]);
+            }
+          }
+        } else {
+          setLoginError('Username atau password salah. Coba gunakan tombol bantuan login di bawah!');
+        }
+      };
+
+      const handleLogout = function() {
+        setCurrentUser(null);
+        setUsernameInput('');
+        setPasswordInput('');
+        setLoginError('');
+        showNotification('Anda telah berhasil keluar dari sistem.', 'info');
+      };
+
+      const getDutasForKHK = function(khkName) {
+        const fromKampung = kampungList.filter(function(k) { return k.khk === khkName; }).map(function(k) { return k.duta; });
+        const fromSekolah = sekolahList.filter(function(s) { return s.khk === khkName; }).map(function(s) { return s.duta; });
+        const merged = fromKampung.concat(fromSekolah);
+        return merged.filter(function(item, index) {
+          return merged.indexOf(item) === index;
+        });
+      };
+
+      const getFilteredTargets = function() {
+        const currentUserName = currentUser ? currentUser.name : '';
+        if (formTipe === 'Kampung') {
+          return kampungList.filter(function(k) {
+            return k.khk === currentUserName && k.duta === formDuta;
+          });
+        } else {
+          return sekolahList.filter(function(s) {
+            return s.khk === currentUserName && s.duta === formDuta;
+          });
+        }
+      };
+
+      useEffect(function() {
+        const targets = getFilteredTargets();
+        if (targets.length > 0) {
+          setFormTarget(targets[0].nama);
+        } else {
+          setFormTarget('');
+        }
+      }, [formTipe, formDuta, currentUser]);
+
+      const saveSheetUrl = function(e) {
+        e.preventDefault();
+        localStorage.setItem('google_sheet_url', sheetUrl);
+        showNotification('URL Web App Google Sheets berhasil disimpan!', 'success');
+      };
+
+      const handleAddReport = function(e) {
+        e.preventDefault();
+        if (!formTarget || !formDuta) {
+          showNotification('Mohon pilih Duta Pengampu dan Target Dampingan terlebih dahulu.', 'error');
+          return;
+        }
+
+        const currentUserName = currentUser ? currentUser.name : '';
+        const newLog = {
+          id: Date.now(),
+          khk: currentUserName,
+          duta: formDuta,
+          tipe: formTipe,
+          target: formTarget,
+          status: formStatus,
+          tanggal: formTanggal,
+          catatan: formCatatan
+        };
+
+        const updatedLogs = [newLog].concat(logs);
+        setLogs(updatedLogs);
+        setFormCatatan('');
+
+        if (sheetUrl) {
+          setSyncStatus('connecting');
+          fetch(sheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(newLog)
+          })
+          .then(function() {
+            setSyncStatus('connected');
+            showNotification('Laporan disimpan di lokal & Berhasil dikirim ke Google Sheets! 🚀', 'success');
+          })
+          .catch(function(err) {
+            setSyncStatus('error');
+            showNotification('Gagal mengirim ke Google Sheets, namun data tetap disimpan di lokal.', 'warning');
+          });
+        } else {
+          showNotification('Laporan berhasil disimpan di database lokal!', 'success');
+        }
+      };
+
+      const handleAddTarget = function(e) {
+        e.preventDefault();
+        if (!newTargetNama || !newTargetDuta) {
+          showNotification('Nama target dan Duta Pengampu wajib diisi.', 'error');
+          return;
+        }
+
+        const newTarget = {
+          khk: newTargetKhk,
+          duta: newTargetDuta,
+          nama: newTargetNama,
+          kelurahan: newTargetKel || 'N/A',
+          kemantren: newTargetKem || 'N/A'
+        };
+
+        if (newTargetTipe === 'Kampung') {
+          setKampungList(kampungList.concat([newTarget]));
+        } else {
+          setSekolahList(sekolahList.concat([newTarget]));
+        }
+
+        setNewTargetNama('');
+        setNewTargetKel('');
+        setNewTargetKem('');
+        setNewTargetDuta('');
+        showNotification('Berhasil menambahkan ' + newTargetTipe + ' baru ke database sistem!', 'success');
+      };
+
+      const currentUserName = currentUser ? currentUser.name : '';
+      const currentUserRole = currentUser ? currentUser.role : '';
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-800 flex flex-col justify-between">
+          
+          {toastMessage && (
+            <div className="fixed top-5 right-5 z-50 transition-all duration-300">
+              <div className={"p-4 rounded-xl shadow-2xl border text-white font-semibold flex items-center space-x-2 " + (
+                toastMessage.type === 'success' ? 'bg-emerald-600 border-emerald-500' :
+                toastMessage.type === 'error' ? 'bg-rose-600 border-rose-500' :
+                toastMessage.type === 'warning' ? 'bg-amber-500 border-amber-400' : 'bg-indigo-600 border-indigo-500'
+              )}>
+                <span>📢</span>
+                <span>{toastMessage.message}</span>
+              </div>
+            </div>
+          )}
+
+          <header className="bg-gradient-to-r from-indigo-850 to-indigo-950 text-white shadow-lg px-6 py-4 flex flex-wrap items-center justify-between border-b-4 border-amber-500">
+            <div className="flex items-center space-x-3">
+              <div className="bg-amber-500 p-2 rounded-lg text-indigo-950 font-black text-xl shadow-md">
+                🏛️ PT
+              </div>
+              <div>
+                <h1 className="text-xl font-extrabold tracking-wide flex items-center space-x-2">
+                  <span>Panca Tertib & Pantib for School</span>
+                  <span className="text-xs bg-indigo-750 text-amber-300 font-mono px-2 py-0.5 rounded-full border border-indigo-600">Online Sync v2026</span>
+                </h1>
+                <p className="text-xs text-indigo-200">Sistem Jadwal, Pelaporan, & Sinkronisasi Google Sheets Terintegrasi</p>
+              </div>
+            </div>
+
+            {currentUser && (
+              <div className="flex items-center space-x-4 mt-2 sm:mt-0">
+                <div className="text-right">
+                  <p className="text-xs text-indigo-200">Akun Aktif:</p>
+                  <p className="text-sm font-semibold">{currentUserName} <span className="bg-amber-500 text-indigo-950 text-[10px] px-2 py-0.5 rounded-full ml-1 font-bold">{currentUserRole}</span></p>
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="bg-rose-500 hover:bg-rose-600 text-white font-medium px-4 py-2 rounded-lg text-sm transition-all shadow duration-200 flex items-center space-x-1 animate-none cursor-pointer"
+                >
+                  <span>Keluar</span>
+                  <span>🚪</span>
+                </button>
+              </div>
+            )}
+          </header>
+
+          <main className="flex-grow p-4 sm:p-6">
+            
+            {!currentUser ? (
+              <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 my-6">
+                
+                <div className="md:col-span-7 flex flex-col justify-center space-y-6">
+                  <div className="bg-indigo-50 border border-indigo-100 p-6 rounded-2xl shadow-sm">
+                    <span className="bg-indigo-600 text-white text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">Akses Multi-Device</span>
+                    <h2 className="text-2xl font-black text-indigo-900 mt-3">Portal Monitoring Gerakan Kampung Panca Tertib Yogyakarta</h2>
+                    <p className="text-slate-600 text-sm mt-2 leading-relaxed">
+                      Aplikasi ini dirancang khusus untuk mempermudah KHK & Duta melakukan update laporan langsung dari lapangan melalui smartphone. Semua pengisian akan disinkronisasikan langsung ke Spreadsheet pusat.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center">
+                      <p className="text-2xl font-black text-indigo-600">{kampungList.length}</p>
+                      <p className="text-xs font-semibold text-slate-500">Kampung Binaan</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center">
+                      <p className="text-2xl font-black text-emerald-600">{sekolahList.length}</p>
+                      <p className="text-xs font-semibold text-slate-500">Sekolah Binaan</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center">
+                      <p className="text-2xl font-black text-amber-500">5 KHK</p>
+                      <p className="text-xs font-semibold text-slate-500">Semua Terkoneksi</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl shadow-sm">
+                    <h4 className="font-bold text-amber-900 text-sm flex items-center space-x-1">
+                      <span>💡</span> <span>Bantuan Login Cepat (Klik untuk Mengisi Otomatis):</span>
+                    </h4>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button 
+                        onClick={function() { setUsernameInput('admin'); setPasswordInput('admin123'); }}
+                        className="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                      >
+                        🔐 Admin (Akses Semua & Setup Sheets)
+                      </button>
+                      <button 
+                        onClick={function() { setUsernameInput('brian'); setPasswordInput('pantib2026'); }}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                      >
+                        👤 KHK Brian
+                      </button>
+                      <button 
+                        onClick={function() { setUsernameInput('aprillia'); setPasswordInput('pantib2026'); }}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                      >
+                        👤 KHK Aprillia
+                      </button>
+                      <button 
+                        onClick={function() { setUsernameInput('yugo'); setPasswordInput('pantib2026'); }}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                      >
+                        👤 KHK Yugo
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-amber-700 mt-2 font-medium">Password KHK: <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">pantib2026</code>. Password Admin: <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">admin123</code></p>
+                  </div>
+                </div>
+
+                <div className="md:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xl p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="text-center mb-6">
+                      <h3 className="text-xl font-bold text-slate-800">Masuk ke Portal</h3>
+                      <p className="text-xs text-slate-500 mt-1">Gunakan Akun KHK masing-masing untuk mulai mengisi laporan.</p>
+                    </div>
+
+                    {loginError && (
+                      <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-lg mb-4 font-semibold">
+                        ⚠️ {loginError}
+                      </div>
+                    )}
+
+                    <form onSubmit={handleLogin} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Username / Kode KHK</label>
+                        <input 
+                          type="text" 
+                          value={usernameInput}
+                          onChange={function(e) { setUsernameInput(e.target.value); }}
+                          placeholder="Masukkan username"
+                          className="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-lg px-4 py-2.5 text-sm transition-all focus:ring-2 focus:ring-indigo-100 outline-none"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Kata Sandi</label>
+                        <input 
+                          type="password" 
+                          value={passwordInput}
+                          onChange={function(e) { setPasswordInput(e.target.value); }}
+                          placeholder="Masukkan kata sandi"
+                          className="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-lg px-4 py-2.5 text-sm transition-all focus:ring-2 focus:ring-indigo-100 outline-none"
+                          required
+                        />
+                      </div>
+
+                      <button 
+                        type="submit"
+                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg text-sm transition-all shadow-md cursor-pointer"
+                      >
+                        Masuk Sekarang ⚡
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-4 mt-6 text-center text-xs text-slate-400">
+                    Pemerintah Kota Yogyakarta &copy; 2026
+                  </div>
+                </div>
+
+              </div>
+            ) : (
+              <div className="max-w-7xl mx-auto space-y-6">
+
+                {currentUserRole === 'ADMIN' && (
+                  <div>
+                    <div className="flex space-x-2 border-b border-slate-200 pb-3 mb-6 overflow-x-auto">
+                      <button 
+                        onClick={function() { setAdminTab('dashboard'); }}
+                        className={"px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer " + (adminTab === 'dashboard' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100')}
+                      >
+                        📊 Ringkasan Eksekutif
+                      </button>
+                      <button 
+                        onClick={function() { setAdminTab('google-sheets'); }}
+                        className={"px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer " + (adminTab === 'google-sheets' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100')}
+                      >
+                        🟢 Setup Google Sheets
+                      </button>
+                      <button 
+                        onClick={function() { setAdminTab('data-dampingan'); }}
+                        className={"px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer " + (adminTab === 'data-dampingan' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100')}
+                      >
+                        📍 Data Wilayah Dampingan
+                      </button>
+                      <button 
+                        onClick={function() { setAdminTab('monitoring-khk'); }}
+                        className={"px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer " + (adminTab === 'monitoring-khk' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100')}
+                      >
+                        📋 Log Monitoring Semua KHK
+                      </button>
+                    </div>
+
+                    {adminTab === 'dashboard' && (
+                      <div className="space-y-6">
+                        <div className="bg-indigo-900 text-white p-4 rounded-xl flex items-center justify-between shadow-md">
+                          <div className="flex items-center space-x-3">
+                            <span className="text-2xl">🌐</span>
+                            <div>
+                              <p className="text-xs text-indigo-200">Status Sinkronisasi Cloud:</p>
+                              <p className="text-sm font-bold">
+                                {sheetUrl ? '🟢 Terhubung ke Google Sheets API' : '🟡 Offline Mode'}
+                              </p>
+                            </div>
+                          </div>
+                          {sheetUrl ? (
+                            <span className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full font-mono">Synced</span>
+                          ) : (
+                            <button onClick={function() { setAdminTab('google-sheets'); }} className="text-xs bg-amber-500 text-indigo-950 font-bold px-3 py-1 rounded-lg cursor-pointer">Aktifkan Cloud Sync</button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-500 uppercase">Total Kampung</p>
+                            <p className="text-3xl font-black text-indigo-600 mt-1">{kampungList.length}</p>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-500 uppercase">Total Sekolah</p>
+                            <p className="text-3xl font-black text-emerald-600 mt-1">{sekolahList.length}</p>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-500 uppercase">Total KHK Aktif</p>
+                            <p className="text-3xl font-black text-amber-500 mt-1">5</p>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-500 uppercase">Laporan Masuk</p>
+                            <p className="text-3xl font-black text-teal-600 mt-1">{logs.length}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === 'google-sheets' && (
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                        <div className="border-b pb-4">
+                          <h3 className="font-extrabold text-slate-800 text-lg">🟢 Pengaturan Sinkronisasi Google Sheets</h3>
+                        </div>
+                        <form onSubmit={saveSheetUrl} className="space-y-4">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">URL Deployment Web App</label>
+                            <input 
+                              type="text" 
+                              value={sheetUrl}
+                              onChange={function(e) { setSheetUrl(e.target.value); }}
+                              placeholder="https://script.google.com/macros/s/.../exec"
+                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-mono outline-none focus:border-indigo-500"
+                            />
+                          </div>
+                          <button 
+                            type="submit"
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg text-xs cursor-pointer"
+                          >
+                            Simpan URL Sinkronisasi 💾
+                          </button>
+                        </form>
+                      </div>
+                    )}
+
+                    {adminTab === 'data-dampingan' && (
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 className="font-extrabold text-slate-800 text-lg">📁 Daftar Master Data Binaan 2026</h3>
+                        <div className="mt-6 space-y-6">
+                          <div>
+                            <h4 className="font-bold text-indigo-700 text-sm mb-2">🏡 Kampung Panca Tertib ({kampungList.length})</h4>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-xs">
+                                <thead>
+                                  <tr className="bg-slate-100">
+                                    <th className="p-2 text-left">No</th>
+                                    <th className="p-2 text-left">KHK</th>
+                                    <th className="p-2 text-left">Duta</th>
+                                    <th className="p-2 text-left">Nama</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {kampungList.map(function(k, i) {
+                                    return (
+                                      <tr key={i} className="border-b">
+                                        <td className="p-2">{i+1}</td>
+                                        <td className="p-2">{k.khk}</td>
+                                        <td className="p-2">{k.duta}</td>
+                                        <td className="p-2">{k.nama}</td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === 'monitoring-khk' && (
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 className="font-extrabold text-slate-800 text-lg mb-4">📋 Log Aktivitas Pengawasan KHK</h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="bg-slate-100">
+                                <th className="p-3 text-left">Tanggal</th>
+                                <th className="p-3 text-left">KHK</th>
+                                <th className="p-3 text-left">Binaan</th>
+                                <th className="p-3 text-left">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {logs.map(function(log) {
+                                return (
+                                  <tr key={log.id} className="border-b">
+                                    <td className="p-3">{log.tanggal}</td>
+                                    <td className="p-3">{log.khk}</td>
+                                    <td className="p-3">{log.target}</td>
+                                    <td className="p-3">{log.status}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {currentUserRole === 'KHK' && (
+                  <div className="space-y-6">
+                    <div className="bg-white border border-indigo-100 p-6 rounded-2xl shadow-sm">
+                      <h2 className="text-2xl font-black text-indigo-900">Sugeng Rawuh, {currentUserName}!</h2>
+                      <p className="text-slate-600 text-sm mt-1">
+                        {sheetUrl ? '🟢 Sistem terhubung ke Google Sheets' : '⚠️ Offline mode'}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 className="font-extrabold text-slate-800 text-base mb-4">📝 Buat Laporan Monitoring Baru</h3>
+                        <form onSubmit={handleAddReport} className="space-y-4">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Tipe Target</label>
+                            <div className="grid grid-cols-2 gap-2">
+                              <button 
+                                type="button"
+                                onClick={function() { setFormTipe('Kampung'); }}
+                                className={"py-2 px-3 rounded-lg text-xs font-bold cursor-pointer " + (formTipe === 'Kampung' ? 'bg-indigo-50 border border-indigo-600 text-indigo-700' : 'bg-slate-50 border border-slate-200')}
+                              >
+                                🏡 Kampung
+                              </button>
+                              <button 
+                                type="button"
+                                onClick={function() { setFormTipe('Sekolah'); }}
+                                className={"py-2 px-3 rounded-lg text-xs font-bold cursor-pointer " + (formTipe === 'Sekolah' ? 'bg-emerald-50 border border-emerald-600 text-emerald-700' : 'bg-slate-50 border border-slate-200')}
+                              >
+                                🏫 Sekolah
+                              </button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Duta Pengampu</label>
+                            <select 
+                              value={formDuta}
+                              onChange={function(e) { setFormDuta(e.target.value); }}
+                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm"
+                            >
+                              {getDutasForKHK(currentUserName).map(function(duta, i) {
+                                return <option key={i} value={duta}>{duta}</option>;
+                              })}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Target Dampingan</label>
+                            <select 
+                              value={formTarget}
+                              onChange={function(e) { setFormTarget(e.target.value); }}
+                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm"
+                            >
+                              {getFilteredTargets().map(function(t, i) {
+                                return <option key={i} value={t.nama}>{t.nama}</option>;
+                              })}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Status</label>
+                            <select 
+                              value={formStatus}
+                              onChange={function(e) { setFormStatus(e.target.value); }}
+                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm"
+                            >
+                              <option value="Tertib">🟢 Tertib</option>
+                              <option value="Perlu Pembinaan">🟡 Perlu Pembinaan</option>
+                              <option value="Perlu Tindak Lanjut">🔴 Perlu Tindak Lanjut</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Catatan</label>
+                            <textarea 
+                              rows="3"
+                              value={formCatatan}
+                              onChange={function(e) { setFormCatatan(e.target.value); }}
+                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm"
+                              required
+                            />
+                          </div>
+
+                          <button 
+                            type="submit"
+                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-lg text-sm cursor-pointer"
+                          >
+                            Kirim Laporan 📤
+                          </button>
+                        </form>
+                      </div>
+
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 className="font-extrabold text-slate-800 text-base mb-4">📜 Riwayat Laporan</h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-xs">
+                            <thead>
+                              <tr className="bg-slate-100">
+                                <th className="p-2 text-left">Tanggal</th>
+                                <th className="p-2 text-left">Target</th>
+                                <th className="p-2 text-left">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {logs.filter(function(log) { return log.khk === currentUserName; }).map(function(log) {
+                                return (
+                                  <tr key={log.id} className="border-b">
+                                    <td className="p-2">{log.tanggal}</td>
+                                    <td className="p-2">{log.target}</td>
+                                    <td className="p-2">{log.status}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            )}
+
+          </main>
+
+          <footer className="bg-slate-800 text-slate-400 text-center py-4 text-xs border-t border-slate-700">
+            <p>Aplikasi Monitoring Kampung & Sekolah Panca Tertib Yogyakarta &copy; 2026</p>
+          </footer>
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
 </body>
 </html>
